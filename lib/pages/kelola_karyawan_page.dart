@@ -17,7 +17,9 @@ class KelolaKaryawanPage extends StatefulWidget {
 
 class _KelolaKaryawanPageState extends State<KelolaKaryawanPage> {
   // Variabel penampung Future daftar karyawan dari SQLite
-  late Future<List<Karyawan>> _karyawanFuture;
+  // (diisi langsung agar tidak terjadi LateInitializationError)
+  Future<List<Karyawan>> _karyawanFuture = DatabaseHelper.instance
+      .getAllKaryawan();
 
   // ID kasir aktif yang tersimpan di SharedPreferences
   int? _activeCashierId;
@@ -32,6 +34,7 @@ class _KelolaKaryawanPageState extends State<KelolaKaryawanPage> {
   // Memuat data karyawan dari SQLite dan sesi kasir aktif dari SharedPreferences
   Future<void> _muatData() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
       _activeCashierId = prefs.getInt('active_cashier_id');
       _activeCashierName =
@@ -130,6 +133,9 @@ class _KelolaKaryawanPageState extends State<KelolaKaryawanPage> {
     } else if (peran == 'Admin') {
       bg = Colors.blue.shade100;
       fg = Colors.blue.shade900;
+    } else if (peran == 'Supervisor') {
+      bg = Colors.purple.shade100;
+      fg = Colors.purple.shade900;
     } else {
       bg = Colors.green.shade100;
       fg = Colors.green.shade900;
