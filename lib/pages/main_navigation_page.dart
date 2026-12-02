@@ -1,11 +1,16 @@
+// Mengimpor pustaka dasar antarmuka Flutter Material 3
 import 'package:flutter/material.dart';
 
-// Tab 0: Beranda & Katalog Produk (M11)
+// Mengimpor layar Tab 0: Beranda & Katalog Produk (Modul M11)
 import 'dashboard_page.dart';
-// Tab 3: Profil Toko & Kelola Staf (M12)
+// Mengimpor layar Tab 1: Transaksi Kasir POS & Keranjang Belanja (Modul M14)
+import 'transaksi_pos_page.dart';
+// Mengimpor layar Tab 2: Riwayat Penjualan & Laporan Omzet (Modul M14)
+import 'riwayat_transaksi_page.dart';
+// Mengimpor layar Tab 3: Profil Toko & Kelola Staf Karyawan (Modul M12)
 import 'profil_toko_page.dart';
 
-// Kerangka navigasi bawah (BottomNavigationBar)
+// Widget berstatus untuk mengelola kerangka navigasi bawah (BottomNavigationBar)
 class MainNavigationPage extends StatefulWidget {
   const MainNavigationPage({super.key});
 
@@ -14,34 +19,42 @@ class MainNavigationPage extends StatefulWidget {
 }
 
 class _MainNavigationPageState extends State<MainNavigationPage> {
-  // Indeks tab aktif (default 0 = Beranda)
+  // Warna utama Navy Poliban
+  static const Color _navy = Color(0xFF1E3A8A);
+
+  // Indeks tab menu yang sedang aktif (default: 0 = Beranda)
   int _currentIndex = 0;
 
-  final List<Widget> _pages = [
-    // 0: Beranda
-    const DashboardPage(),
-    // 1: Kasir POS (placeholder M14)
-    const Center(
-      child: Text(
-        'Menu 2: Transaksi Kasir POS (Modul M14)',
-        style: TextStyle(fontSize: 16),
-      ),
-    ),
-    // 2: Riwayat (placeholder M14)
-    const Center(
-      child: Text(
-        'Menu 3: Riwayat Penjualan & Laporan (Modul M14)',
-        style: TextStyle(fontSize: 16),
-      ),
-    ),
-    // 3: Toko (Profil Toko & Kelola Staf)
-    const ProfilTokoPage(),
-  ];
+  // Penghitung penyegaran: setiap pindah tab, Beranda & Riwayat dibangun ulang
+  // agar stok produk dan laporan omzet selalu menampilkan data terbaru dari SQLite.
+  int _refreshKey = 0;
+
+  void _pindahTab(int index) {
+    setState(() {
+      _currentIndex = index;
+      _refreshKey++;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    // Daftar 4 layar menu utama aplikasi SmartKasir (100% Aktif)
+    final pages = <Widget>[
+      // Indeks 0: Beranda (Katalog Produk & CRUD SQLite) — disegarkan tiap pindah tab
+      DashboardPage(key: ValueKey('beranda_$_refreshKey')),
+      // Indeks 1: Kasir POS — TIDAK disegarkan agar isi keranjang tidak hilang saat pindah tab
+      const TransaksiPosPage(),
+      // Indeks 2: Riwayat & Laporan Omzet — disegarkan tiap pindah tab
+      RiwayatTransaksiPage(key: ValueKey('riwayat_$_refreshKey')),
+      // Indeks 3: Profil Toko, Staf Karyawan & Pelanggan CRM
+      const ProfilTokoPage(),
+    ];
+
     return Scaffold(
-      body: _pages[_currentIndex],
+      // IndexedStack menjaga state tiap tab (misalnya isi keranjang POS) tetap hidup
+      body: IndexedStack(index: _currentIndex, children: pages),
+
+      // Wadah dekorasi bilah navigasi bawah dengan efek elevasi bayangan halus
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           boxShadow: [
@@ -54,14 +67,10 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
         ),
         child: BottomNavigationBar(
           currentIndex: _currentIndex,
-          onTap: (index) {
-            setState(() {
-              _currentIndex = index;
-            });
-          },
+          onTap: _pindahTab,
           type: BottomNavigationBarType.fixed,
           backgroundColor: Colors.white,
-          selectedItemColor: const Color(0xFF1E3A8A),
+          selectedItemColor: _navy,
           unselectedItemColor: Colors.grey.shade500,
           selectedLabelStyle: const TextStyle(
             fontWeight: FontWeight.bold,
@@ -69,21 +78,25 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
           ),
           unselectedLabelStyle: const TextStyle(fontSize: 10),
           items: const [
+            // Tab 0: Beranda
             BottomNavigationBarItem(
               icon: Icon(Icons.storefront_outlined),
               activeIcon: Icon(Icons.storefront),
               label: 'Beranda',
             ),
+            // Tab 1: Kasir POS
             BottomNavigationBarItem(
               icon: Icon(Icons.shopping_cart_outlined),
               activeIcon: Icon(Icons.shopping_cart),
               label: 'Kasir',
             ),
+            // Tab 2: Riwayat Transaksi
             BottomNavigationBarItem(
               icon: Icon(Icons.receipt_long_outlined),
               activeIcon: Icon(Icons.receipt_long),
               label: 'Riwayat',
             ),
+            // Tab 3: Toko & Pengaturan
             BottomNavigationBarItem(
               icon: Icon(Icons.store_outlined),
               activeIcon: Icon(Icons.store),

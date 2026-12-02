@@ -4,10 +4,10 @@ import 'dart:async';
 // Mengimpor pustaka antarmuka Material Design utama Flutter
 import 'package:flutter/material.dart';
 
-// Mengimpor halaman navigasi utama sebagai tujuan perpindahan layar
+// Mengimpor halaman navigasi utama (MainNavigationPage) sebagai tujuan perpindahan layar
 import 'main_navigation_page.dart';
 
-// Komponen/Widget SplashScreenPage turunan StatefulWidget: Mengelola status timer
+// Komponen/Widget SplashScreenPage turunan StatefulWidget: Mengelola status timer hitung mundur
 class SplashScreenPage extends StatefulWidget {
   const SplashScreenPage({super.key});
 
@@ -17,31 +17,32 @@ class SplashScreenPage extends StatefulWidget {
 
 // Kelas pengelola state, timer asinkron, dan logika navigasi Splash Screen
 class _SplashScreenPageState extends State<SplashScreenPage> {
-  // DEKLARASI VARIABEL STATE & TIMER
-  int _durasiDetik = 10; // Nilai awal: 10 detik
+  // Deklarasi variabel durasi hitung mundur dalam satuan detik (Nilai awal: 5 detik)
+  int _durasiDetik = 10;
+  // Deklarasi variabel objek timer asinkron
   Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    // Memulai fungsi penghitung waktu mundur otomatis saat layar terbuka
+    // Memulai fungsi penghitung waktu mundur otomatis saat layar splash screen terbuka
     _mulaiHitungMundur();
   }
 
+  // Fungsi logika hitung mundur & navigasi otomatis
   void _mulaiHitungMundur() {
-    // Perulangan waktu asinkron per interval 1 detik
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_durasiDetik > 1) {
         setState(() {
-          _durasiDetik--; // Kurangi angka durasi 1 detik
+          _durasiDetik--; // Kurangi hitungan mundur per detik
         });
       } else {
-        _timer?.cancel(); // Menghentikan perulangan timer
+        _timer?.cancel(); // Hentikan timer
 
-        // Safety Check: Memastikan widget masih terpasang sebelum navigasi
+        // Safety check sebelum navigasi
         if (!mounted) return;
 
-        // Perpindahan halaman satu arah (menghapus splash screen dari stack back)
+        // Berpindah ke halaman utama tanpa bisa kembali ke splash screen
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => const MainNavigationPage()),
@@ -52,22 +53,19 @@ class _SplashScreenPageState extends State<SplashScreenPage> {
 
   @override
   void dispose() {
-    // Pembersihan memori saat widget ditutup
-    _timer?.cancel();
+    _timer?.cancel(); // Bersihkan memori timer saat widget ditutup
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(
-        0xFF1E3A8A,
-      ), // Warna latar belakang: Biru Navy
+      backgroundColor: const Color(0xFF1E3A8A), // Latar Biru Navy
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // === BAGIAN 1: LOGO APLIKASI SMARTKASIR ===
+            // Bagian 1: Logo Toko
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
@@ -89,7 +87,7 @@ class _SplashScreenPageState extends State<SplashScreenPage> {
             ),
             const SizedBox(height: 24),
 
-            // === BAGIAN 2: IDENTITAS & TAGLINE PRODUK ===
+            // Bagian 2: Nama & Tagline
             const Text(
               'SmartKasir',
               style: TextStyle(
@@ -106,7 +104,7 @@ class _SplashScreenPageState extends State<SplashScreenPage> {
             ),
             const SizedBox(height: 36),
 
-            // === BAGIAN 3: INDIKATOR LOADING & TIMER DINAMIS ===
+            // Bagian 3: Loading & Teks Hitung Mundur
             const SizedBox(
               width: 28,
               height: 28,
@@ -122,7 +120,7 @@ class _SplashScreenPageState extends State<SplashScreenPage> {
             ),
             const SizedBox(height: 40),
             Text(
-              'Versi 1.0.0 Modul Pertemuan 10',
+              'Versi 1.0.0 Modul Pertemuan 14',
               style: TextStyle(fontSize: 11, color: Colors.blue.shade200),
             ),
           ],
